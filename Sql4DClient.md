@@ -1,6 +1,8 @@
 ## Sql Command line utility for Druid.
-1) mvn clean install
-2) Run dsql from a terminal
+1) mvn clean install.
+
+2) Run dsql from a terminal.
+
 3) Type help; (or) any queries if you have a druid cluster setup.
 
 ``` 
