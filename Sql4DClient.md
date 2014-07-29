@@ -20,6 +20,7 @@
 ```
 
 ## Features
+```
 1) History navigation(Cntrl-Up / Cntrl-Down).
 2) Pretty print output with query time and resultset size.
 3) Query mode =sql/json(yes you can also directly query using json)
@@ -27,3 +28,4 @@
 5) Generate a Bean for the most recently run Sql command.
 6) Describe datasource/table.
 7) List all data sources in the druid cluster.
+```
