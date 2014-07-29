@@ -8,13 +8,13 @@ A SQL language for generating druid queries.
 
 **Examples**
 
-1. GroupBy with granularity day
+1) GroupBy with granularity day
 ```
 SELECT COUNT(*) AS rows, LONG_SUM(cnt) AS edit_count, DOUBLE_SUM(added) AS chars_added  FROM wikipedia WHERE 
 interval BETWEEN 2010-01-01T00:00 AND 2020-01-01T00 BREAK BY 'day' GROUP BY rows, edit_count 
 ```
 
-2. GroupBy with Having clause.
+2) GroupBy with Having clause.
 ```
 SELECT COUNT(*) AS rows, UNIQUE(added) AS chars_added  FROM wikipedia WHERE interval BETWEEN 2010-01-01T00:00 
 AND 2020-01-01T00 GROUP BY namespace, type HAVING rows > 30
