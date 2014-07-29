@@ -2,7 +2,7 @@
 A simple java (jdbc kind of) driver for Druid that understands DSQL (Druid SQL) .
 
 # Features
-1. Ability to fire groupBy, search, timeseries, topN queries.
+1. Ability to fire groupBy, search, timeseries, topN, select queries.
 2. Accepts NamedParameters for template based queries(similar to Template JDBC mechanism in Spring).
 **Ex:**
 
