@@ -1,9 +1,11 @@
 ## Sql Command line utility for Druid.
 1) mvn clean install.
 
-2) Run dsql from a terminal.
+2) Edit dsql(replace the broker, coordinator, proxy name) .
 
-3) Type help; (or) any queries if you have a druid cluster setup.
+3) Run dsql from a terminal.
+
+4) Type help; (or) any queries if you have a druid cluster setup.
 
 ``` 
  1. select queries        (GroupBy, TimeSeries, TopN). See wiki for examples: https://git.corp.yahoo.com/srikalyan/Sql4D/wiki/Sql4DCompiler
