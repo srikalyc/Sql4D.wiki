@@ -106,3 +106,13 @@ SELECT LONG_SUM(all_content_seen) AS content_seen FROM UniqueCountTable WHERE in
 SELECT LONG_SUM(all_content_seen) AS content_seen FROM UniqueContent WHERE interval BETWEEN 2014-06-11T23:00:00.000-04:00 AND 2014-06-17T23:59:59.000-04:00 AND provider_id = 'superpublisher' AND content_type = 'cavideo' BREAK BY PERIOD('P1D', 'EST5EDT', '2014-06-11T04:00:00.000Z', INCLUDE([23,1])) HINT('timeseries');
 ```
 
+17. Select query(Select type druid query)
+select clause for this type of query can have metrics/dimensions they are figured out at runtime from the coordinator before firing the select query.
+```
+SELECT content_uuid, provider_id, content_views, follows FROM AggsTable WHERE interval BETWEEN '2014-07-01' AND '2014-07-02' LIMIT 5;
+```
+
+18. Select query(select type druid query,for all columns)
+```
+SELECT * FROM AggsTable WHERE interval BETWEEN '2014-07-01' AND '2014-07-02' LIMIT 5;
+```
