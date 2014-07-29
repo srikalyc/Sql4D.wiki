@@ -69,7 +69,7 @@ AND 2020-01-01T00 AND ((dam = 10) AND (rows LIKE '%tetete%')) OR NOT (tot =34) G
 SELECT LONG_SUM(headline_views) AS headline_views, LONG_SUM(content_views) AS fullContentViews, 
 LONG_SUM(shares) AS shares, UNIQUE(unique_content_count) AS unique_content_count, MAX(ISOTimestamp) AS max 
  FROM    tp042 WHERE interval BETWEEN  2014-03-09T01:00:00.000-05:00 AND 2014-03-10T22:00:01.000-04:00 AND 
-provider_id='wall_street_journal_733' AND content_type='cavideo' BREAK BY PERIOD('P1D', 'EST5EDT') GROUP BY
+provider_id='someprovider' AND content_type='cavideo' BREAK BY PERIOD('P1D', 'EST5EDT') GROUP BY
  headline_views THEN javascript:'sharesPer1000FullContentViews(fullContentViews, shares) { return (1000 * shares
  / fullContentViews).toFixed(2);}' HINT('timeseries');
 ```
@@ -99,10 +99,10 @@ SORT('strlen')
 
 15. Timeseries with micro time ranges
 ```
-SELECT LONG_SUM(all_content_seen) AS content_seen FROM unique_content_24_hour_v5 WHERE interval BETWEEN (['2014-06-11T23:00:00.000-04:00','2014-06-11T23:59:59.000-04:00'],['2014-06-12T23:00:00.000-04:00','2014-06-12T23:59:59.000-04:00'],['2014-06-13T23:00:00.000-04:00','2014-06-13T23:59:59.000-04:00'],['2014-06-14T23:00:00.000-04:00','2014-06-14T23:59:59.000-04:00'],['2014-06-15T23:00:00.000-04:00','2014-06-15T23:59:59.000-04:00'],['2014-06-16T23:00:00.000-04:00','2014-06-16T23:59:59.000-04:00'],['2014-06-17T23:00:00.000-04:00','2014-06-17T23:59:59.000-04:00']) AND provider_id = 'wall_street_journal_733' AND content_type = 'cavideo' BREAK BY PERIOD('P1D', 'EST5EDT', '2014-06-11T04:00:00.000Z') HINT('timeseries');
+SELECT LONG_SUM(all_content_seen) AS content_seen FROM UniqueCountTable WHERE interval BETWEEN (['2014-06-11T23:00:00.000-04:00','2014-06-11T23:59:59.000-04:00'],['2014-06-12T23:00:00.000-04:00','2014-06-12T23:59:59.000-04:00'],['2014-06-13T23:00:00.000-04:00','2014-06-13T23:59:59.000-04:00'],['2014-06-14T23:00:00.000-04:00','2014-06-14T23:59:59.000-04:00'],['2014-06-15T23:00:00.000-04:00','2014-06-15T23:59:59.000-04:00'],['2014-06-16T23:00:00.000-04:00','2014-06-16T23:59:59.000-04:00'],['2014-06-17T23:00:00.000-04:00','2014-06-17T23:59:59.000-04:00']) AND provider_id = 'superpublisher' AND content_type = 'cavideo' BREAK BY PERIOD('P1D', 'EST5EDT', '2014-06-11T04:00:00.000Z') HINT('timeseries');
 ```
 16. Timeseries with micro time ranges expressed through INCLUDE() function in PERIOD() function
 ```
-SELECT LONG_SUM(all_content_seen) AS content_seen FROM unique_content_24_hour_v5 WHERE interval BETWEEN 2014-06-11T23:00:00.000-04:00 AND 2014-06-17T23:59:59.000-04:00 AND provider_id = 'wall_street_journal_733' AND content_type = 'cavideo' BREAK BY PERIOD('P1D', 'EST5EDT', '2014-06-11T04:00:00.000Z', INCLUDE([23,1])) HINT('timeseries');
+SELECT LONG_SUM(all_content_seen) AS content_seen FROM UniqueContent WHERE interval BETWEEN 2014-06-11T23:00:00.000-04:00 AND 2014-06-17T23:59:59.000-04:00 AND provider_id = 'superpublisher' AND content_type = 'cavideo' BREAK BY PERIOD('P1D', 'EST5EDT', '2014-06-11T04:00:00.000Z', INCLUDE([23,1])) HINT('timeseries');
 ```
 
