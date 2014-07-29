@@ -1,4 +1,5 @@
 ## Sql Command line utility for Druid.
+### Building the client
 1) mvn clean install.
 
 2) Edit dsql(replace the broker, coordinator, proxy name) .
@@ -19,7 +20,7 @@
 
 ```
 
-## Features
+### Features
 ```
 1) History navigation(Cntrl-Up / Cntrl-Down).
 2) Pretty print output with query time and resultset size.
