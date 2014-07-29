@@ -1,0 +1,16 @@
+## Sql Command line utility for Druid.
+1) mvn clean install
+2) Run dsql from a terminal
+3) Type help; (or) any queries if you have a druid cluster setup.
+
+``` 
+ 1. select queries        (GroupBy, TimeSeries, TopN). See wiki for examples: https://git.corp.yahoo.com/srikalyan/Sql4D/wiki/Sql4DCompiler
+ 2. generatebean=BeanName (This command must be preceding a SQL, it generates a java source file BeanName.java which extends DruidBaseBean.
+ 3. trace=[true|false]    (When enabled prints out compiled JSON query)
+ 4. querymode=[sql|json]  (Default is sql, when mode is json it is fired directly)
+ 5. show tables           (Displays all the datasources)
+ 6. describe TableName    (Displays the given datasource's schema)
+ 7. quit                  (Exits client)
+    All commands are terminated by ;
+
+```
