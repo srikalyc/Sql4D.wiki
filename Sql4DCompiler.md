@@ -163,3 +163,10 @@ SELECT timestamp , LONG_SUM(content_views) AS content_views, LONG_SUM(shares) AS
 ```
 SELECT FROM wikipedia;
 ```
+
+22) Nested query(i.e query data source)
+```
+SELECT uuid, DOUBLE_SUM(clicks) AS more_clicks FROM 
+  (SELECT provider, uuid, DOUBLE_SUM(click) AS clicks from abf1 where interval between 2014-10-01 and  2014-11-30 GROUP BY uuid) 
+WHERE interval BETWEEN 2014-10-01 and  2014-11-30;
+```
