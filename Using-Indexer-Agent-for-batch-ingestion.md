@@ -69,9 +69,9 @@ INSERT_HADOOP INTO abf (timestamp, provider, title, uuid, DOUBLE_SUM(click) AS c
 ``` 
 
 ## The IA scheduler details
-  IA has 3 schedulers. The work generator and tracker are simple crons whereas the work executor is a throttler.
+  IA has 3 schedulers. 
 
-###         1. Work Generator
+###         1. Work Generator(Cron)
 
 If the last work that was generated for hourly table X was 00 hour of today, if the current hour is 04 then this scheduler generates work instances for 01, 02, 03 and 04 hours and updates the DB appropriately. In the sample sql provided in this page the instances would be 3 as follows
 
@@ -98,13 +98,13 @@ INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS
 ``` 
 
 
-###         2. Work Executor
+###         2. Work Executor(Throttler)
 
    This is not a simple scheduler but a throttler. It does action at a rate of 'N' messages/sec with a maximum of 'M' running actions at a given time. The throttler's 2 abstract methods getInProgressActionCount() and runAction() must be implemented. 
     The getInProgressActionCount() is used to get number of outstanding ingestion tasks in druid. 
     The runAction() send messages to worker(s) to submit tasks to druid.
 
-###         3. Work Tracker
+###         3. Work Tracker(Cron)
 
  For all the IN_PROGRESS work instances the tracker actors are scheduled to poll the status for indexer tasks on overlord.
 
