@@ -1,5 +1,3 @@
-TOC
-
 ## The Indexer Agent(IA)
  Indexer Agent can be seen as a (oozie like)scheduler that instantiates a bunch of indexer tasks and manages its lifecycle (start, done, rerun etc). The tasks could be "_**ingesting data for a DataSource(aka table)**_" for a particular timestamp. Ingestion options are from local filesystem/HDFS and should be template based paths(more about this later).  
 
