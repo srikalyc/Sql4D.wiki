@@ -79,9 +79,20 @@ CREATE TABLE DataSource (id INT NOT NULL AUTO_INCREMENT, name VARCHAR(64) NOT NU
 CREATE TABLE StatusTrail (id INT NOT NULL AUTO_INCREMENT, dataSourceId INT, nominalTime BIGINT, status VARCHAR(64) NOT NULL, givenUp INT DEFAULT 0, attemptsDone INT DEFAULT 0, taskId VARCHAR(128), PRIMARY KEY (id), FOREIGN KEY (dataSourceId) REFERENCES DataSource(id) ON DELETE CASCADE ON UPDATE RESTRICT);
 
 ```
-#### Run the convenient script startAgent.sh as 
+#### Simulate a sample data load
+ Assuming the user has access to Druid cluster and a Hadoop cluster. Copy the data sets to HDFS as follows
+
 ```
-     IndexerAgent/startAgent.sh <Path to configuration file>
+hadoop fs -mkdir -p /srikalyan/druid_data/201410310000;hadoop fs -copyFromLocal 31Oct.gz /srikalyan/druid_data/201410310000/;
+hadoop fs -mkdir -p /srikalyan/druid_data/201411010000;hadoop fs -copyFromLocal 1Nov.gz /srikalyan/druid_data/201411010000/
+hadoop fs -mkdir -p /srikalyan/druid_data/201411020000;hadoop fs -copyFromLocal 2Nov.gz /srikalyan/druid_data/201411020000/
+hadoop fs -mkdir -p /srikalyan/druid_data/201411030000;hadoop fs -copyFromLocal 3Nov.gz /srikalyan/druid_data/201411030000/
+```
+
+#### Run the convenient script startAgent.sh to start IA 
+```
+    IndexerAgent/startAgent.sh <Path to configuration file>
+    # This will be producing logs at /tmp/dsql_indexer_agent_YYYY-MM-DD.log
 ```
 
 ## The IA framework
