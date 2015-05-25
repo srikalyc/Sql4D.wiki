@@ -1,9 +1,9 @@
 ## The Indexer Agent(IA)
- Indexer Agent can be seen as a (oozie like)scheduler that instantiates a bunch of indexer tasks and manages its lifecycle (start, done, rerun etc). The tasks could be "_ingesting data for a DataSource(aka table)_" for a particular timestamp. Ingestion options are from local filesystem/HDFS and should be template based paths(more about this later).  
+ Indexer Agent can be seen as a (oozie like)scheduler that instantiates a bunch of indexer tasks and manages its lifecycle (start, done, rerun etc). The tasks could be "_**ingesting data for a DataSource(aka table)**_" for a particular timestamp. Ingestion options are from local filesystem/HDFS and should be template based paths(more about this later).  
 
 ## Bootstrapping
 
- IA starts off by reading .sql files each consisting of _INSERT/INSERT_HADOOP_ statements. Information about ingestion frequency, datasource name, start time, end time and location of feeds etc are tracked in a database(DB). The DB could be _derby/mysql_ and is configurable. The following is a sample configuration file.
+ IA starts off by reading .sql files each consisting of _**INSERT/INSERT_HADOOP**_ statements. Information about ingestion frequency, datasource name, start time, end time and location of feeds etc are tracked in a database(DB). The DB could be _**derby/mysql**_ and is configurable. The following is a sample configuration file.
 
 ```properties
 # All the time properties configured here are in minutes.
@@ -42,7 +42,8 @@ INSERT_HADOOP INTO abf (timestamp, provider, title, uuid, DOUBLE_SUM(click) AS c
   BREAK BY 'day' DELIMITER('\u0001','\n')
 -- NOTE the {YEAR} {MONTH} Expression language like variables. They are based on start
 --    time (2014-10-31T00:00:00Z) and frequency 'day', other possible frequencies are 
---    'minute', 'fifteen_minute', 'thirty_minute', 'hour'. 
+--    'minute', 'fifteen_minute', 'thirty_minute', 'hour'. Instance will be generated 
+--    only for times <= end time (2014-11-03T00:00:00Z)
 ``` 
 
 ### Starting the IA
@@ -80,7 +81,7 @@ INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS
 
 ### 2. Work Executor
      Goes through work instances in the DB and if there are any NOT_DONE work instances whose timestamp is <= current time they are submitted to Druid overlord, marks the corresponding status as IN_PROGRESS in DB. 
-     This scheduler 
+
 
 ### 3. Work Tracker
      For all the IN_PROGRESS work instances this scheduler schedules work to tracker actors who poll the status for indexer tasks on overlord.
