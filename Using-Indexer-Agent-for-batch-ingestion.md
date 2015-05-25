@@ -19,9 +19,8 @@ retryDelay=60
 maxRetries=3
 # If (Task nominal time + sla time) < current time then send an email.
 slaTime=300
-# Maximum number of parallel tasks (It depends on how many tasks the druid's middle managers can handle).
-# It need not be equal to but fair enough number to cater to the druid cluster size.
-maxParallelTasks=30
+# Number of worker(s) - aka Akka actors
+numWorkers=3
 # Path(folder) where to find the druid sql files. (Default value is ${HOME}/dsqls)
 sqlsPath=/Users/srikalyan/dsqls/
 
@@ -29,7 +28,9 @@ sqlsPath=/Users/srikalyan/dsqls/
 work {
   # All the below time(s) are in seconds.
   generate.interval=15
-  execute.interval=15
+  execute.msgsPerSecond=1
+  # Maximum number of parallel tasks (It depends on how many tasks the druid's middle managers can handle).
+  execute.maxAtGivenTime=10
   track.interval=15
 }
 #JDBC properties
@@ -68,7 +69,7 @@ INSERT_HADOOP INTO abf (timestamp, provider, title, uuid, DOUBLE_SUM(click) AS c
 ``` 
 
 ## The IA scheduler details
-  IA has 3 schedulers
+  IA has 3 schedulers. The work generator and tracker are simple crons whereas the work executor is a throttler.
 
 ###         1. Work Generator
 
@@ -99,7 +100,9 @@ INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS
 
 ###         2. Work Executor
 
-Goes through work instances in the DB and if there are any NOT_DONE work instances whose timestamp is <= current time they are submitted to [Druid overlord](http://druid.io/docs/latest/Indexing-Service.html), marks the corresponding status as IN_PROGRESS in DB.
+   This is not a simple scheduler but a throttler. It does action at a rate of 'N' messages/sec with a maximum of 'M' running actions at a given time. The throttler's 2 abstract methods getInProgressActionCount() and runAction() must be implemented. 
+    The getInProgressActionCount() is used to get number of outstanding ingestion tasks in druid. 
+    The runAction() send messages to worker(s) to submit tasks to druid.
 
 ###         3. Work Tracker
 
