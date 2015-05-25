@@ -62,6 +62,23 @@ CREATE TABLE StatusTrail (id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (STAR
 
 ```
 
+##### MySql
+```sql
+-- Start the Mysql
+-- Add /usr/local/mysql/bin/ to PATH
+--      sudo mysqld_safe( do cntrl-Z and type  bg command)
+-- Open Mysql client as 
+--      mysql
+--      mysql> CREATE database indexerDB;
+--      mysql> GRANT ALL PRIVILEGES ON * . * TO ''@'localhost';
+--      mysql> GRANT ALL PRIVILEGES ON * . * TO ''@'127.0.0.1';
+-- Then run the following create statements.
+
+CREATE TABLE DataSource (id INT NOT NULL AUTO_INCREMENT, name VARCHAR(64) NOT NULL, startTime BIGINT, spinFromTime BIGINT, endTime BIGINT, frequency VARCHAR(64) NOT NULL, status VARCHAR(64) NOT NULL,templatePath VARCHAR(256) NOT NULL, delimiter VARCHAR(4) NOT NULL, listDelimiter VARCHAR(4) NOT NULL, templateSql VARCHAR(2000) NOT NULL, PRIMARY KEY (id)) ;
+
+CREATE TABLE StatusTrail (id INT NOT NULL AUTO_INCREMENT, dataSourceId INT, nominalTime BIGINT, status VARCHAR(64) NOT NULL, givenUp INT DEFAULT 0, attemptsDone INT DEFAULT 0, taskId VARCHAR(128), PRIMARY KEY (id), FOREIGN KEY (dataSourceId) REFERENCES DataSource(id) ON DELETE CASCADE ON UPDATE RESTRICT);
+
+```
 #### Run the convenient script startAgent.sh as 
 ```
      IndexerAgent/startAgent.sh <Path to configuration file>
