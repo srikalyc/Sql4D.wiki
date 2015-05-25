@@ -153,6 +153,6 @@ Goes through work instances in the DB and if there are any NOT_DONE work instanc
 
 #### 3. Work Tracker
 
- For all the IN_PROGRESS work instances this scheduler schedules work to tracker actors who poll the status for indexer tasks on overlord.
+ For all the IN_PROGRESS work instances the tracker actors are scheduled to poll the status for indexer tasks on overlord.
 
 
