@@ -83,7 +83,7 @@ INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS
 
 
 #### 2. Work Executor
-     Goes through work instances in the DB and if there are any NOT_DONE work instances whose timestamp is <= current time they are submitted to Druid overlord, marks the corresponding status as IN_PROGRESS in DB. 
+     Goes through work instances in the DB and if there are any NOT_DONE work instances whose timestamp is <= current time they are submitted to [Druid overlord](http://druid.io/docs/latest/Indexing-Service.html), marks the corresponding status as IN_PROGRESS in DB. 
 
 
 #### 3. Work Tracker
