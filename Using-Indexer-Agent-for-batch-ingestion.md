@@ -1,7 +1,11 @@
 ## The Indexer Agent(IA)
  Indexer Agent can be seen as a (oozie like)scheduler that instantiates a bunch of indexer tasks and manages its lifecycle (start, done, rerun etc). The tasks could be "_**ingesting data for a DataSource(aka table)**_" for a particular timestamp. Ingestion options are from local filesystem/HDFS and should be template based paths(more about this later).  
 
-## Bootstrapping
+
+## The IA framework
+ The IA core is built on top of [Akka framework](http://akka.io/). Akka is a concurrency framework that hides the complexities behind safe thread interaction and message passing. Agent starts off a system of Schedulers(actors) that orchestrates other Workers(actors) to perform very specific tasks. Actors communicate to each other through messages. The message have one-one mapping to tasks. The workers are given work by Round robin router(actor).
+
+## The IA bootstrapping
 
  IA starts off by reading .sql files each consisting of _**INSERT/INSERT_HADOOP**_ statements. Information about ingestion frequency, datasource name, start time, end time and location of feeds etc are tracked in a database(DB). The DB could be _**derby/mysql**_ and is configurable. The following is a sample configuration file.
 
@@ -63,7 +67,46 @@ INSERT_HADOOP INTO abf (timestamp, provider, title, uuid, DOUBLE_SUM(click) AS c
 --    only for times <= end time (2014-11-03T00:00:00Z)
 ``` 
 
-### Starting the IA
+### The IA scheduler details
+  IA has 3 schedulers
+
+#### 1. Work Generator
+
+If the last work that was generated for hourly table X was 00 hour of today, if the current hour is 04 then this scheduler generates work instances for 01, 02, 03 and 04 hours and updates the DB appropriately. In the sample sql provided in this page the instances would be 3 as follows
+
+
+```sql
+INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
+  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201410310000/*gz' 
+  WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-01T00:00:00Z' 
+  BREAK BY 'day' DELIMITER('\u0001','\n')
+``` 
+
+```sql
+INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
+  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411010000/*gz' 
+  WHERE interval BETWEEN '2014-11-01T00:00:00Z' AND '2014-11-02T00:00:00Z' 
+  BREAK BY 'day' DELIMITER('\u0001','\n')
+``` 
+
+```sql
+INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
+  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411020000/*gz' 
+  WHERE interval BETWEEN '2014-11-02T00:00:00Z' AND '2014-11-03T00:00:00Z' 
+  BREAK BY 'day' DELIMITER('\u0001','\n')
+``` 
+
+
+#### 2. Work Executor
+
+Goes through work instances in the DB and if there are any NOT_DONE work instances whose timestamp is <= current time they are submitted to [Druid overlord](http://druid.io/docs/latest/Indexing-Service.html), marks the corresponding status as IN_PROGRESS in DB.
+
+#### 3. Work Tracker
+
+ For all the IN_PROGRESS work instances the tracker actors are scheduled to poll the status for indexer tasks on overlord.
+
+
+### Running the IA
 #### One time setup for DB.
  The users have a choice of using derby/mysql. **WARNING** : Do not use Derby even for lamest reasons.
 
@@ -113,46 +156,4 @@ hadoop fs -mkdir -p /srikalyan/druid_data/201411030000;hadoop fs -copyFromLocal 
     IndexerAgent/startAgent.sh <Path to configuration file>
     # This will be producing logs at /tmp/dsql_indexer_agent_YYYY-MM-DD.log
 ```
-
-## The IA framework
- The IA core is built on top of [Akka framework](http://akka.io/). Akka is a concurrency framework that hides the complexities behind safe thread interaction and message passing. Agent starts off a system of Schedulers(actors) that orchestrates other Workers(actors) to perform very specific tasks. Actors communicate to each other through messages. The message have one-one mapping to tasks. The workers are given work by Round robin router(actor).
-
-### Details of the scheduler(s)
-  The IA consists of 3 schedulers
-
-#### 1. Work Generator
-
-If the last work that was generated for hourly table X was 00 hour of today, if the current hour is 04 then this scheduler generates work instances for 01, 02, 03 and 04 hours and updates the DB appropriately. In the sample sql provided in this page the instances would be 3 as follows
-
-
-```sql
-INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
-  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201410310000/*gz' 
-  WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-01T00:00:00Z' 
-  BREAK BY 'day' DELIMITER('\u0001','\n')
-``` 
-
-```sql
-INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
-  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411010000/*gz' 
-  WHERE interval BETWEEN '2014-11-01T00:00:00Z' AND '2014-11-02T00:00:00Z' 
-  BREAK BY 'day' DELIMITER('\u0001','\n')
-``` 
-
-```sql
-INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
-  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411020000/*gz' 
-  WHERE interval BETWEEN '2014-11-02T00:00:00Z' AND '2014-11-03T00:00:00Z' 
-  BREAK BY 'day' DELIMITER('\u0001','\n')
-``` 
-
-
-#### 2. Work Executor
-
-Goes through work instances in the DB and if there are any NOT_DONE work instances whose timestamp is <= current time they are submitted to [Druid overlord](http://druid.io/docs/latest/Indexing-Service.html), marks the corresponding status as IN_PROGRESS in DB.
-
-#### 3. Work Tracker
-
- For all the IN_PROGRESS work instances the tracker actors are scheduled to poll the status for indexer tasks on overlord.
-
 
