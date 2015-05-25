@@ -1,9 +1,9 @@
 ## The Indexer Agent(IA)
- Indexer Agent can be seen as a (oozie like)scheduler that instantiates a bunch of indexer tasks and manages its lifecycle (start, done, rerun etc). The tasks could be "ingesting data for a DataSource(aka table)" for a particular timestamp. Ingestion options are from local filesystem/HDFS and should be template based paths(more about this later).  
+ Indexer Agent can be seen as a (oozie like)scheduler that instantiates a bunch of indexer tasks and manages its lifecycle (start, done, rerun etc). The tasks could be "_ingesting data for a DataSource(aka table)_" for a particular timestamp. Ingestion options are from local filesystem/HDFS and should be template based paths(more about this later).  
 
 ## Bootstrapping
 
- IA starts off by reading .sql files each consisting of INSERT/INSERT_HADOOP statements. Information about ingestion frequency, datasource name, start time, end time and location of feeds etc are tracked in a database(DB). The DB could be derby/mysql and is configurable. The following is a sample configuration file.
+ IA starts off by reading .sql files each consisting of _INSERT/INSERT_HADOOP_ statements. Information about ingestion frequency, datasource name, start time, end time and location of feeds etc are tracked in a database(DB). The DB could be _derby/mysql_ and is configurable. The following is a sample configuration file.
 
 ```properties
 # All the time properties configured here are in minutes.
@@ -36,13 +36,13 @@ jdbc {
   The sql file is based on SQL4D grammar. The following is a sample sql file
 
 ```sql
- INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
-   FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/{YEAR}{MONTH}{DAY}{HOUR}{MIN}/*gz' 
-   WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-03T00:00:00Z' 
-   BREAK BY 'day' DELIMITER('\u0001','\n')
- -- NOTE the {YEAR} {MONTH} Expression language like variables. They are based on start
- --    time (2014-10-31T00:00:00Z) and frequency 'day', other possible frequencies are 
- --    'minute', 'fifteen_minute', 'thirty_minute', 'hour'. 
+INSERT_HADOOP INTO abf (timestamp, provider, title, uuid, DOUBLE_SUM(click) AS click) 
+  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/{YEAR}{MONTH}{DAY}{HOUR}{MIN}/*gz' 
+  WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-03T00:00:00Z' 
+  BREAK BY 'day' DELIMITER('\u0001','\n')
+-- NOTE the {YEAR} {MONTH} Expression language like variables. They are based on start
+--    time (2014-10-31T00:00:00Z) and frequency 'day', other possible frequencies are 
+--    'minute', 'fifteen_minute', 'thirty_minute', 'hour'. 
 ``` 
 
 ### Starting the IA
@@ -57,24 +57,24 @@ Run the convenient script startAgent.sh as
      If the last work that was generated for hourly table X was 00 hour of today, if the current hour is 04 then this scheduler generates work instances for 01, 02, 03 and 04 hours and updates the DB appropriately. In the sample sql provided in this page the instances would be 3
 
 ```sql
- INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
-   FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201410310000/*gz' 
-   WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-01T00:00:00Z' 
-   BREAK BY 'day' DELIMITER('\u0001','\n')
+INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
+  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201410310000/*gz' 
+  WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-01T00:00:00Z' 
+  BREAK BY 'day' DELIMITER('\u0001','\n')
 ``` 
 
 ```sql
- INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
-   FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411010000/*gz' 
-   WHERE interval BETWEEN '2014-11-01T00:00:00Z' AND '2014-11-02T00:00:00Z' 
-   BREAK BY 'day' DELIMITER('\u0001','\n')
+INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
+  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411010000/*gz' 
+  WHERE interval BETWEEN '2014-11-01T00:00:00Z' AND '2014-11-02T00:00:00Z' 
+  BREAK BY 'day' DELIMITER('\u0001','\n')
 ``` 
 
 ```sql
- INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
-   FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411020000/*gz' 
-   WHERE interval BETWEEN '2014-11-02T00:00:00Z' AND '2014-11-03T00:00:00Z' 
-   BREAK BY 'day' DELIMITER('\u0001','\n')
+INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
+  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411020000/*gz' 
+  WHERE interval BETWEEN '2014-11-02T00:00:00Z' AND '2014-11-03T00:00:00Z' 
+  BREAK BY 'day' DELIMITER('\u0001','\n')
 ``` 
 
 
