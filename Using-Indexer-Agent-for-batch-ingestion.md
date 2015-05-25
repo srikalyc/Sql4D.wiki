@@ -65,7 +65,9 @@ INSERT_HADOOP INTO abf (timestamp, provider, title, uuid, DOUBLE_SUM(click) AS c
 
 ### Starting the IA
 #### One time setup for DB.
- The users have a choice of using derby/mysql.
+ The users have a choice of using derby/mysql. **WARNING** : Do not use Derby even for lamest reasons.
+
+
 ##### Derby
 ```sql
 -- Start the Derby network server 
