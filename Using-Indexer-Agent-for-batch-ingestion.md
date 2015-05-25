@@ -58,7 +58,7 @@ druid {
 
 ```sql
 INSERT_HADOOP INTO abf (timestamp, provider, title, uuid, DOUBLE_SUM(click) AS click) 
-  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/{YEAR}{MONTH}{DAY}{HOUR}{MIN}/*gz' 
+  FROM 'hdfs://CLUSTER_NAME/USER/druid_data/{YEAR}{MONTH}{DAY}{HOUR}{MIN}/*gz' 
   WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-03T00:00:00Z' 
   BREAK BY 'day' DELIMITER('\u0001','\n')
 -- NOTE the {YEAR} {MONTH} Expression language like variables. They are based on start
@@ -77,21 +77,21 @@ If the last work that was generated for hourly table X was 00 hour of today, if 
 
 ```sql
 INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
-  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201410310000/*gz' 
+  FROM 'hdfs://CLUSTER_NAME/USER/druid_data/201410310000/*gz' 
   WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-01T00:00:00Z' 
   BREAK BY 'day' DELIMITER('\u0001','\n')
 ``` 
 
 ```sql
 INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
-  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411010000/*gz' 
+  FROM 'hdfs://CLUSTER_NAME/USER/druid_data/201411010000/*gz' 
   WHERE interval BETWEEN '2014-11-01T00:00:00Z' AND '2014-11-02T00:00:00Z' 
   BREAK BY 'day' DELIMITER('\u0001','\n')
 ``` 
 
 ```sql
 INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
-  FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411020000/*gz' 
+  FROM 'hdfs://CLUSTER_NAME/USER/druid_data/201411020000/*gz' 
   WHERE interval BETWEEN '2014-11-02T00:00:00Z' AND '2014-11-03T00:00:00Z' 
   BREAK BY 'day' DELIMITER('\u0001','\n')
 ``` 
@@ -146,10 +146,10 @@ CREATE TABLE StatusTrail (id INT NOT NULL AUTO_INCREMENT, dataSourceId INT, nomi
  Assuming the user has access to Druid cluster and a Hadoop cluster. Copy the data sets(available at _**IndexerAgent/sample_data/**_) to HDFS as follows
 
 ```
-hadoop fs -mkdir -p /srikalyan/druid_data/201410310000;hadoop fs -copyFromLocal 31Oct.gz /srikalyan/druid_data/201410310000/;
-hadoop fs -mkdir -p /srikalyan/druid_data/201411010000;hadoop fs -copyFromLocal 1Nov.gz /srikalyan/druid_data/201411010000/
-hadoop fs -mkdir -p /srikalyan/druid_data/201411020000;hadoop fs -copyFromLocal 2Nov.gz /srikalyan/druid_data/201411020000/
-hadoop fs -mkdir -p /srikalyan/druid_data/201411030000;hadoop fs -copyFromLocal 3Nov.gz /srikalyan/druid_data/201411030000/
+hadoop fs -mkdir -p /USER/druid_data/201410310000;hadoop fs -copyFromLocal 31Oct.gz /USER/druid_data/201410310000/;
+hadoop fs -mkdir -p /USER/druid_data/201411010000;hadoop fs -copyFromLocal 1Nov.gz /USER/druid_data/201411010000/
+hadoop fs -mkdir -p /USER/druid_data/201411020000;hadoop fs -copyFromLocal 2Nov.gz /USER/druid_data/201411020000/
+hadoop fs -mkdir -p /USER/druid_data/201411030000;hadoop fs -copyFromLocal 3Nov.gz /USER/druid_data/201411030000/
 ```
 
 ###         Run the convenient script startAgent.sh to start IA 
