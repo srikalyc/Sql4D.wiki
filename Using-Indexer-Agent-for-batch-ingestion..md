@@ -53,7 +53,7 @@ Run the convenient script startAgent.sh as
 ```
 
 ## The IA framework
- The IA core is built on top of Akka framework. Akka is a concurrency framework that hides the complexities behind safe thread interaction and message passing. Agent starts off a system of Schedulers(actors) that orchestrates other Workers(actors) to perform very specific tasks. Actors communicate to each other through messages. The message have one-one mapping to tasks. The workers are given work by Round robin router(actor).
+ The IA core is built on top of [Akka framework](http://akka.io/). Akka is a concurrency framework that hides the complexities behind safe thread interaction and message passing. Agent starts off a system of Schedulers(actors) that orchestrates other Workers(actors) to perform very specific tasks. Actors communicate to each other through messages. The message have one-one mapping to tasks. The workers are given work by Round robin router(actor).
 
 ### Details of the scheduler(s)
   The IA consists of 3 schedulers
