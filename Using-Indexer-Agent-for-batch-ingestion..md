@@ -38,9 +38,11 @@ jdbc {
 ```sql
  INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
    FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/{YEAR}{MONTH}{DAY}{HOUR}{MIN}/*gz' 
-   WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-04T00:00:00Z' BREAK BY 'day' DELIMITER('\u0001','\n')
- -- NOTE the {YEAR} {MONTH} Expression language like variables. They are based on start time (2014-10-31T00:00:00Z) 
- --      and frequency 'day', other possible frequencies are 'minute', 'fifteen_minute', 'thirty_minute', 'hour'
+   WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-03T00:00:00Z' 
+   BREAK BY 'day' DELIMITER('\u0001','\n')
+ -- NOTE the {YEAR} {MONTH} Expression language like variables. They are based on start
+ --    time (2014-10-31T00:00:00Z) and frequency 'day', other possible frequencies are 
+ --    'minute', 'fifteen_minute', 'thirty_minute', 'hour'. 
 ``` 
 
 ### Starting the IA
@@ -52,7 +54,29 @@ Run the convenient script startAgent.sh as
 ## Details of the scheduler(s)
   The IA consists of 3 schedulers
 ### 1. Work Generator
-     If the last work that was generated for table X was 00 hour of today, if the current hour is 04 then this scheduler generates work instances for 01, 02, 03 and 04 hours and updates the DB appropriately.
+     If the last work that was generated for hourly table X was 00 hour of today, if the current hour is 04 then this scheduler generates work instances for 01, 02, 03 and 04 hours and updates the DB appropriately. In the sample sql provided in this page the instances would be 3
+
+```sql
+ INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
+   FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201410310000/*gz' 
+   WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-01T00:00:00Z' 
+   BREAK BY 'day' DELIMITER('\u0001','\n')
+``` 
+
+```sql
+ INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
+   FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411010000/*gz' 
+   WHERE interval BETWEEN '2014-11-01T00:00:00Z' AND '2014-11-02T00:00:00Z' 
+   BREAK BY 'day' DELIMITER('\u0001','\n')
+``` 
+
+```sql
+ INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
+   FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/201411020000/*gz' 
+   WHERE interval BETWEEN '2014-11-02T00:00:00Z' AND '2014-11-03T00:00:00Z' 
+   BREAK BY 'day' DELIMITER('\u0001','\n')
+``` 
+
 
 ### 2. Work Executor
      Goes through work instances in the DB and if there are any NOT_DONE work instances whose timestamp is <= current time they are submitted to Druid overlord, marks the corresponding status as IN_PROGRESS in DB. 
