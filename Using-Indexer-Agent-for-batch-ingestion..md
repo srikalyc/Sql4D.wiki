@@ -47,7 +47,22 @@ INSERT_HADOOP INTO abf (timestamp, provider, title, uuid, DOUBLE_SUM(click) AS c
 ``` 
 
 ### Starting the IA
-Run the convenient script startAgent.sh as 
+#### One time setup for DB.
+ The users have a choice of using derby/mysql.
+##### Derby
+```sql
+-- Start the Derby network server 
+--  cd $DERBY_HOME/lib/; java -jar derbyrun.jar server start
+-- Start the Derby client
+-- ij 
+-- connect 'jdbc:derby://localhost:1527/indexerDB;create=true';
+CREATE TABLE DataSource (id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),name VARCHAR(64) NOT NULL, startTime BIGINT, spinFromTime BIGINT, endTime BIGINT, frequency VARCHAR(64) NOT NULL,    status VARCHAR(64) NOT NULL, templatePath VARCHAR(256) NOT NULL, delimiter VARCHAR(4) NOT NULL, listDelimiter VARCHAR(4) NOT NULL, templateSql VARCHAR(2000) NOT NULL, CONSTRAINT dataSource_pk PRIMARY KEY (id)) ;
+
+CREATE TABLE StatusTrail (id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),    dataSourceId INTEGER CONSTRAINT dataSource_fk  REFERENCES DataSource (id) ON DELETE CASCADE ON UPDATE RESTRICT,    nominalTime BIGINT, status VARCHAR(64) NOT NULL, givenUp INTEGER DEFAULT 0, attemptsDone INTEGER DEFAULT 0, taskId VARCHAR(128), CONSTRAINT statusTrail_pk PRIMARY KEY (id)) ;
+
+```
+
+#### Run the convenient script startAgent.sh as 
 ```
      IndexerAgent/startAgent.sh <Path to configuration file>
 ```
