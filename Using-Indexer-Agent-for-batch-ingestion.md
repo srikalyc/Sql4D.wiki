@@ -21,6 +21,13 @@ maxParallelTasks=30
 # Path(folder) where to find the druid sql files. (Default value is ${HOME}/dsqls)
 sqlsPath=/Users/srikalyan/dsqls/
 
+# Work scheduler properties.
+work {
+  # All the below time(s) are in seconds.
+  generate.interval=15
+  execute.interval=15
+  track.interval=15
+}
 #JDBC properties
 jdbc {
   host=127.0.0.1
@@ -30,6 +37,16 @@ jdbc {
   dbName=indexerDB
   # Supported types (mysql, derby)
   dbType=mysql
+}
+
+#Druid cluster properties.
+druid {
+  # default broker is localhost:8082
+  broker=localhost:8082
+  # default coordinator is localhost:8081
+  coordinator=localhost:8081
+  # default overlord is localhost:8090
+  overlord=localhost:8090
 }
 ```
 
