@@ -42,11 +42,11 @@ jdbc {
 #Druid cluster properties.
 druid {
   # default broker is localhost:8082
-  broker=localhost:8082
+  broker="localhost:8082"
   # default coordinator is localhost:8081
-  coordinator=localhost:8081
+  coordinator="localhost:8081"
   # default overlord is localhost:8090
-  overlord=localhost:8090
+  overlord="localhost:8090"
 }
 ```
 
