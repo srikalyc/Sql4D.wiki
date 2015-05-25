@@ -52,9 +52,12 @@ Run the convenient script startAgent.sh as
      IndexerAgent/startAgent.sh <Path to configuration file>
 ```
 
-## Details of the scheduler(s)
+## The IA framework
+ The IA core is built on top of Akka framework. Akka is a concurrency framework that hides the complexities behind safe thread interaction and message passing. Agent starts off a system of Schedulers(actors) that orchestrates other Workers(actors) to perform very specific tasks. Actors communicate to each other through messages. The message have one-one mapping to tasks. The workers are given work by Round robin router(actor).
+
+### Details of the scheduler(s)
   The IA consists of 3 schedulers
-### 1. Work Generator
+#### 1. Work Generator
      If the last work that was generated for hourly table X was 00 hour of today, if the current hour is 04 then this scheduler generates work instances for 01, 02, 03 and 04 hours and updates the DB appropriately. In the sample sql provided in this page the instances would be 3
 
 ```sql
@@ -79,11 +82,11 @@ INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS
 ``` 
 
 
-### 2. Work Executor
+#### 2. Work Executor
      Goes through work instances in the DB and if there are any NOT_DONE work instances whose timestamp is <= current time they are submitted to Druid overlord, marks the corresponding status as IN_PROGRESS in DB. 
 
 
-### 3. Work Tracker
+#### 3. Work Tracker
      For all the IN_PROGRESS work instances this scheduler schedules work to tracker actors who poll the status for indexer tasks on overlord.
 
 
