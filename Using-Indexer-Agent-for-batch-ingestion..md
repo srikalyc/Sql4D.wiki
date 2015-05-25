@@ -1,10 +1,65 @@
-## The Indexer Agent
- Indexer Agent can be seen as a (oozie like)scheduler that instantiates a bunch of indexer tasks and manages its lifecycle (start, done, rerun etc). The tasks could be "ingesting data for a DataSource(aka table)" for a particular timestamp. The SQL inserts can ingest from local filesystem/HDFS and should be template based paths(more about this later).  
+## The Indexer Agent(IA)
+ Indexer Agent can be seen as a (oozie like)scheduler that instantiates a bunch of indexer tasks and manages its lifecycle (start, done, rerun etc). The tasks could be "ingesting data for a DataSource(aka table)" for a particular timestamp. Ingestion options are from local filesystem/HDFS and should be template based paths(more about this later).  
+
+## Bootstrapping
+
+ IA starts off by reading .sql files each consisting of INSERT/INSERT_HADOOP statements. Information about ingestion frequency, datasource name, start time, end time and location of feeds etc are tracked in a database(DB). The DB could be derby/mysql and is configurable. The following is a sample configuration file.
+
+```properties
+# All the time properties configured here are in minutes.
+# If delay is 60 minutes then first attempt to run 00 hour is 60 minutes later.
+taskAttemptDelay=90
+# Retry on a failed task is attempted after retryDelay.
+retryDelay=60
+# Maximum number of times the task run is attempted before setting givenUp=1 on that instance.
+maxRetries=3
+# If (Task nominal time + sla time) < current time then send an email.
+slaTime=300
+# Maximum number of parallel tasks (It depends on how many tasks the druid's middle managers can handle).
+# It need not be equal to but fair enough number to cater to the druid cluster size.
+maxParallelTasks=30
+# Path(folder) where to find the druid sql files. (Default value is ${HOME}/dsqls)
+sqlsPath=/Users/srikalyan/dsqls/
+
+#JDBC properties
+jdbc {
+  host=127.0.0.1
+  port=3306
+  id=""
+  password=""
+  dbName=indexerDB
+  # Supported types (mysql, derby)
+  dbType=mysql
+}
+```
+
+  The sql file is based on SQL4D grammar. The following is a sample sql file
 
 ```sql
  INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
    FROM 'hdfs://127.0.0.1:9000/srikalyan/druid_data/{YEAR}{MONTH}{DAY}{HOUR}{MIN}/*gz' 
-   WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-04T00:00:00Z' DELIMITER('\u0001','\n')
+   WHERE interval BETWEEN '2014-10-31T00:00:00Z' AND '2014-11-04T00:00:00Z' BREAK BY 'day' DELIMITER('\u0001','\n')
+ -- NOTE the {YEAR} {MONTH} Expression language like variables. They are based on start time (2014-10-31T00:00:00Z) 
+ --      and frequency 'day', other possible frequencies are 'minute', 'fifteen_minute', 'thirty_minute', 'hour'
+``` 
+
+### Starting the IA
+Run the convenient script startAgent.sh as 
+```
+     IndexerAgent/startAgent.sh <Path to configuration file>
 ```
 
-## Bootstrapping
+## Details of the scheduler(s)
+  The IA consists of 3 schedulers
+### 1. Work Generator
+     If the last work that was generated for table X was 00 hour of today, if the current hour is 04 then this scheduler generates work instances for 01, 02, 03 and 04 hours and updates the DB appropriately.
+
+### 2. Work Executor
+     Goes through work instances in the DB and if there are any NOT_DONE work instances whose timestamp is <= current time they are submitted to Druid overlord, marks the corresponding status as IN_PROGRESS in DB. 
+     This scheduler 
+
+### 3. Work Tracker
+     For all the IN_PROGRESS work instances this scheduler schedules work to tracker actors who poll the status for indexer tasks on overlord.
+
+
+
