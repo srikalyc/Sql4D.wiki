@@ -97,7 +97,7 @@ CREATE TABLE StatusTrail (id INT NOT NULL AUTO_INCREMENT, dataSourceId INT, nomi
 
 ```
 #### Simulate a sample data load
- Assuming the user has access to Druid cluster and a Hadoop cluster. Copy the data sets(available at IndexerAgent/sample_data/) to HDFS as follows
+ Assuming the user has access to Druid cluster and a Hadoop cluster. Copy the data sets(available at _**IndexerAgent/sample_data/**_) to HDFS as follows
 
 ```
 hadoop fs -mkdir -p /srikalyan/druid_data/201410310000;hadoop fs -copyFromLocal 31Oct.gz /srikalyan/druid_data/201410310000/;
