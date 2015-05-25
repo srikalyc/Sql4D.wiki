@@ -117,8 +117,10 @@ hadoop fs -mkdir -p /srikalyan/druid_data/201411030000;hadoop fs -copyFromLocal 
 
 ### Details of the scheduler(s)
   The IA consists of 3 schedulers
+
 #### 1. Work Generator
-     If the last work that was generated for hourly table X was 00 hour of today, if the current hour is 04 then this scheduler generates work instances for 01, 02, 03 and 04 hours and updates the DB appropriately. In the sample sql provided in this page the instances would be 3
+
+     If the last work that was generated for hourly table X was 00 hour of today, if the current hour is 04 then this scheduler generates work instances for 01, 02, 03 and 04 hours and updates the DB appropriately. In the sample sql provided in this page the instances would be 3 as follows
 
 ```sql
 INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS click) 
