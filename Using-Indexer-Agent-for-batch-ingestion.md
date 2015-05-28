@@ -100,7 +100,7 @@ INSERT_HADOOP INTO abf (timestamp , provider , title, uuid, DOUBLE_SUM(click) AS
 
 ###         2. Work Executor(Throttler)
 
-   This is not a simple scheduler but a throttler. It does action at a rate of 'N' messages/sec with a maximum of 'M' running actions at a given time. The throttler is implemented in a generic fashion. The "Work executor" implements 2 abstract methods getInProgressActionCount() and runAction() to work with throttling task submissions to druid. 
+   This is not a simple scheduler but a throttler. It does action at a rate of 'N' messages/sec with a maximum of 'M' running actions at a given time. The throttler is implemented in a generic fashion. The "Work executor" throttler extends this by implementing 2 abstract methods getInProgressActionCount() and runAction() to work with throttling task submissions to druid. 
     The getInProgressActionCount() is used to get number of outstanding ingestion tasks in druid. 
     The runAction() send messages to worker(s) to submit tasks to druid.
 
