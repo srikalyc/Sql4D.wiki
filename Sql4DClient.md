@@ -9,7 +9,7 @@
 4) Type help; (or) any queries if you have a druid cluster setup.
 
 ``` 
- 1. select queries        (GroupBy, TimeSeries, TopN, Select, Search). See wiki for examples: https://git.corp.yahoo.com/srikalyan/Sql4D/wiki/Sql4DCompiler
+ 1. select queries        (GroupBy, TimeSeries, TopN, Select, Search). See wiki for examples: https://github.com/srikalyc/Sql4D/wiki/Sql4DCompiler
  2. generatebean=BeanName (This command must be preceding a SQL, it generates a java source file BeanName.java which extends DruidBaseBean.
  3. trace=[true|false]    (When enabled prints out compiled JSON query)
  4. querymode=[sql|json]  (Default is sql, when mode is json it is fired directly)
